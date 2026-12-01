@@ -2,6 +2,7 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Calculator from "../components/Calculator";
+import Reviews from "../components/Reviews";
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -59,6 +60,7 @@ export default function HomePage() {
       )}
 
       <Calculator />
+       <Reviews />
 
       {showSeoPopup && (
         <div

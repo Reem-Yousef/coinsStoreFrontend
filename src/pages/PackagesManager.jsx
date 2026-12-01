@@ -1,14 +1,12 @@
 import { useState, useEffect } from "react";
-
-const API = "https://coins-store-backend.vercel.app/api/packages";
-const getAdminKey = () => localStorage.getItem("adminKey");
+import { apiCall } from "../../utils/api";
 
 export default function PackagesManager() {
   const [packages, setPackages] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [showAdd, setShowAdd] = useState(false);
 
-  const [formData, setFormData] = useState({
+  const emptyForm = {
     minCoins: "",
     maxCoins: "",
     pricePerK: "",
@@ -16,7 +14,9 @@ export default function PackagesManager() {
     description: "",
     isActive: true,
     order: 0
-  });
+  };
+
+  const [formData, setFormData] = useState(emptyForm);
 
   useEffect(() => {
     fetchPackages();
@@ -24,9 +24,7 @@ export default function PackagesManager() {
 
   const fetchPackages = async () => {
     try {
-      const res = await fetch(`${API}/admin/all`, {
-        headers: { "x-admin-key": getAdminKey() }
-      });
+      const res = await apiCall("/packages/admin/all");
       const data = await res.json();
       setPackages(data.data || []);
     } catch (err) {
@@ -38,15 +36,11 @@ export default function PackagesManager() {
     e.preventDefault();
 
     try {
-      const url = editingId ? `${API}/${editingId}` : API;
+      const url = editingId ? `/packages/${editingId}` : "/packages";
       const method = editingId ? "PUT" : "POST";
 
-      const res = await fetch(url, {
+      const res = await apiCall(url, {
         method,
-        headers: {
-          "Content-Type": "application/json",
-          "x-admin-key": getAdminKey()
-        },
         body: JSON.stringify(formData)
       });
 
@@ -69,10 +63,7 @@ export default function PackagesManager() {
     if (!confirm("Delete this package?")) return;
 
     try {
-      await fetch(`${API}/${id}`, {
-        method: "DELETE",
-        headers: { "x-admin-key": getAdminKey() }
-      });
+      await apiCall(`/packages/${id}`, { method: "DELETE" });
       fetchPackages();
     } catch (err) {
       console.error(err);
@@ -80,15 +71,7 @@ export default function PackagesManager() {
   };
 
   const resetForm = () => {
-    setFormData({
-      minCoins: "",
-      maxCoins: "",
-      pricePerK: "",
-      title: "",
-      description: "",
-      isActive: true,
-      order: 0
-    });
+    setFormData(emptyForm);
     setEditingId(null);
     setShowAdd(false);
   };
@@ -168,14 +151,14 @@ export default function PackagesManager() {
       )}
 
       <div className="items-list">
-        {packages.map(pkg => (
-          <div key={pkg._id} className={`item-card ${!pkg.isActive ? 'inactive' : ''}`}>
+        {packages.map((pkg) => (
+          <div key={pkg._id} className={`item-card ${!pkg.isActive ? "inactive" : ""}`}>
             <div className="item-info">
               <h3>{pkg.title}</h3>
               <p>Coins: {pkg.minCoins} - {pkg.maxCoins}</p>
               <p>Price: {pkg.pricePerK} EGP per 1000</p>
-              <span className={`badge ${pkg.isActive ? 'active' : 'inactive'}`}>
-                {pkg.isActive ? 'Active' : 'Inactive'}
+              <span className={`badge ${pkg.isActive ? "active" : "inactive"}`}>
+                {pkg.isActive ? "Active" : "Inactive"}
               </span>
             </div>
             <div className="item-actions">

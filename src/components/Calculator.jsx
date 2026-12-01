@@ -1,7 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 
-const API_CONTACTS = "https://coins-store-backend.vercel.app/api/contacts";
-const API_CALCULATE = "https://coins-store-backend.vercel.app/api/packages/calculate";
+// const API_CONTACTS = "https://coins-store-backend.vercel.app/api/contacts";
+// const API_CALCULATE = "https://coins-store-backend.vercel.app/api/packages/calculate";
+import { API_URL } from '../config';
+
+const API_CONTACTS = `${API_URL}/contacts`;
+const API_CALCULATE = `${API_URL}/packages/calculate`;
 
 const getContactIcon = (type) => {
   if (type === 'whatsapp') return (

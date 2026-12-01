@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { setAccessToken } from "../utils/api";
 import "../styles/admin.css";
+import { API_URL } from "../config";
 
 export default function AdminLogin({ setIsAdmin }) {
   const [password, setPassword] = useState("");
@@ -16,7 +17,8 @@ export default function AdminLogin({ setIsAdmin }) {
     setLoading(true);
 
     try {
-      const res = await fetch("https://coins-store-backend.vercel.app/api/auth/login", {
+      // const res = await fetch("https://coins-store-backend.vercel.app/api/auth/login", {
+      const res = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),

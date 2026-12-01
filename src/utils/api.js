@@ -1,4 +1,8 @@
-const API_BASE = 'https://coins-store-backend.vercel.app/api';
+import { API_URL } from '../config';
+
+const API_BASE = API_URL;
+
+// const API_BASE = 'https://coins-store-backend.vercel.app/api';  
 
 let accessToken = localStorage.getItem('accessToken');
 
@@ -41,19 +45,31 @@ export const apiCall = async (url, options = {}) => {
   });
 
   // لو الـ Token منتهي، جدده وحاول تاني
-  if (res.status === 401) {
-    const data = await res.json();
-    if (data.code === 'TOKEN_EXPIRED') {
-      await refreshAccessToken();
+  // if (res.status === 401) {
+  //   const data = await res.json();
+  //   if (data.code === 'TOKEN_EXPIRED') {
+  //     await refreshAccessToken();
       
-      headers['Authorization'] = `Bearer ${accessToken}`;
-      res = await fetch(`${API_BASE}${url}`, {
-        ...options,
-        headers,
-        credentials: 'include'
-      });
-    }
+  //     headers['Authorization'] = `Bearer ${accessToken}`;
+  //     res = await fetch(`${API_BASE}${url}`, {
+  //       ...options,
+  //       headers,
+  //       credentials: 'include'
+  //     });
+  //   }
+  // }
+  if (res.status === 401) {
+  const data = await res.clone().json().catch(() => ({}));
+  if (data.code === 'TOKEN_EXPIRED') {
+    await refreshAccessToken();
+    headers['Authorization'] = `Bearer ${accessToken}`;
+    res = await fetch(`${API_BASE}${url}`, {
+      ...options,
+      headers,
+      credentials: 'include'
+    });
   }
+}
 
   return res;
 };

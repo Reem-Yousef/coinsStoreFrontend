@@ -4,6 +4,7 @@ import HomePage from './pages/HomePage';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import ProtectedRoute from "./components/ProtectedRoute"; // استيراد المكوّن من ملف مستقل
+import { API_URL } from './config';
 
 function App() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -22,11 +23,12 @@ function App() {
 
       try {
         // تحقق من صلاحية الـ Token من الـ Backend (غالبًا endpoint محمي)
-        const res = await fetch('https://coins-store-backend.vercel.app/api/packages/admin/all', {
+        // const res = await fetch('https://coins-store-backend.vercel.app/api/packages/admin/all', {
+        const res = await fetch(`${API_URL}/packages/admin/all`, {
           headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
+              'Authorization': `Bearer ${token}`
+            }
+          });
 
         if (res.ok) {
           setIsAdmin(true); // Token صالح
