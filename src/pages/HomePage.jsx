@@ -1,6 +1,6 @@
 // src/pages/HomePage.jsx
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Calculator from "../components/Calculator";
 import Reviews from "../components/Reviews";
 
@@ -11,31 +11,54 @@ export default function HomePage() {
   const [isDesktop, setIsDesktop] = useState(false);
   const [showSeoPopup, setShowSeoPopup] = useState(false);
 
+  // Secret taps (mobile)
+  const tapCount = useRef(0);
+  const tapTimer = useRef(null);
+
+  const handleSecretTap = () => {
+    tapCount.current += 1;
+    clearTimeout(tapTimer.current);
+
+    if (tapCount.current >= 5) {
+      tapCount.current = 0;
+      navigate("/admin/login");
+      return;
+    }
+
+    // لو عدّت ثانيتين من غير ضغطة، العدّاد يتصفّر
+    tapTimer.current = setTimeout(() => {
+      tapCount.current = 0;
+    }, 2000);
+  };
+
+  useEffect(() => {
+    return () => clearTimeout(tapTimer.current);
+  }, []);
+
   useEffect(() => {
     const checkDesktop = window.innerWidth > 768;
     setIsDesktop(checkDesktop);
     if (checkDesktop) setTimeout(() => setImgVisible(true), 100);
   }, []);
 
-    // Secret keyboard shortcut
-    useEffect(() => {
-      const handleKeyPress = (e) => {
-        if (e.key.match(/[a-z]/i)) {
-          setKeySequence((prev) => (prev + e.key.toLowerCase()).slice(-5));
-        }
-      };
-
-      window.addEventListener("keypress", handleKeyPress);
-      return () => window.removeEventListener("keypress", handleKeyPress);
-    }, []);
-
-    useEffect(() => {
-      if (keySequence === "remoz") {
-        navigate("/admin/login");
-        setKeySequence("");
+  // Secret keyboard shortcut (laptop)
+  useEffect(() => {
+    const handleKeyPress = (e) => {
+      if (e.key.match(/[a-z]/i)) {
+        setKeySequence((prev) => (prev + e.key.toLowerCase()).slice(-5));
       }
-    }, [keySequence, navigate]);
+    };
 
+    window.addEventListener("keypress", handleKeyPress);
+    return () => window.removeEventListener("keypress", handleKeyPress);
+  }, []);
+
+  useEffect(() => {
+    if (keySequence === "remoz") {
+      navigate("/admin/login");
+      setKeySequence("");
+    }
+  }, [keySequence, navigate]);
 
   // lock body scroll when popup open
   useEffect(() => {
@@ -60,7 +83,7 @@ export default function HomePage() {
       )}
 
       <Calculator />
-       <Reviews />
+      <Reviews />
 
       {showSeoPopup && (
         <div
@@ -101,7 +124,9 @@ export default function HomePage() {
       )}
 
       <footer className="footer footer-row">
-        <p className="footer-text">© 2025 TikTok Coins Calculator - All Rights Reserved</p>
+        <p className="footer-text" onClick={handleSecretTap}>
+          © 2025 TikTok Coins Calculator - All Rights Reserved
+        </p>
 
         <button
           className="seo-info-inline"
